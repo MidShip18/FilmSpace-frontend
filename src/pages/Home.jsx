@@ -1,22 +1,122 @@
 
 import "../App.css";
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import ContentCard from "../components/ContentCard.jsx";
 
 function Home() {
     const location = useLocation();
+    const navigate = useNavigate();
 
     const [movies, setMovies] = useState([]);
     const [series, setSeries] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [hindiMovies, setHindiMovies] = useState([]);
+    const [actionMovies, setActionMovies] = useState([]);
+    const [comedyMovies, setComedyMovies] = useState([]);
+    const [horrorMovies, setHorrorMovies] = useState([]);
+    const [romanceMovies, setRomanceMovies] = useState([]);
+    const [sciFiMovies, setSciFiMovies] = useState([]);
 
     // Search results are passed from the shared Navbar.
     const searchResults = location.state?.searchResults;
     const searchText = location.state?.searchText || "";
     const isSearchPage = Array.isArray(searchResults);
     const hasSearchResults = isSearchPage && searchResults.length > 0;
+
+useEffect(() => {
+    const fetchHindiMovies = async () => {
+        try {
+            const response = await fetch(
+                `${import.meta.env.VITE_API_URL}/api/movies/hindi`
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch Hindi movies");
+            }
+
+            const data = await response.json();
+
+            setHindiMovies(
+                Array.isArray(data) ? data : data.results || []
+            );
+        } catch (error) {
+            console.error("Error fetching Hindi movies:", error);
+        }
+    };
+
+    fetchHindiMovies();
+}, []);
+
+useEffect(() => {
+    const fetchGenreMovies = async () => {
+        try {
+            const baseUrl = import.meta.env.VITE_API_URL;
+
+            const [
+                actionResponse,
+                comedyResponse,
+                horrorResponse,
+                romanceResponse,
+                sciFiResponse
+            ] = await Promise.all([
+                fetch(`${baseUrl}/api/movies/genre/28`),
+                fetch(`${baseUrl}/api/movies/genre/35`),
+                fetch(`${baseUrl}/api/movies/genre/27`),
+                fetch(`${baseUrl}/api/movies/genre/10749`),
+                fetch(`${baseUrl}/api/movies/genre/878`)
+            ]);
+
+            const responses = [
+                actionResponse,
+                comedyResponse,
+                horrorResponse,
+                romanceResponse,
+                sciFiResponse
+            ];
+
+            if (responses.some(response => !response.ok)) {
+                throw new Error("Failed to fetch genre movies");
+            }
+
+            const [
+                actionData,
+                comedyData,
+                horrorData,
+                romanceData,
+                sciFiData
+            ] = await Promise.all(
+                responses.map(response => response.json())
+            );
+
+            setActionMovies(
+                Array.isArray(actionData) ? actionData : actionData.results || []
+            );
+
+            setComedyMovies(
+                Array.isArray(comedyData) ? comedyData : comedyData.results || []
+            );
+
+            setHorrorMovies(
+                Array.isArray(horrorData) ? horrorData : horrorData.results || []
+            );
+
+            setRomanceMovies(
+                Array.isArray(romanceData) ? romanceData : romanceData.results || []
+            );
+
+            setSciFiMovies(
+                Array.isArray(sciFiData) ? sciFiData : sciFiData.results || []
+            );
+
+        } catch (error) {
+            console.error("Error fetching genre movies:", error);
+        }
+    };
+
+    fetchGenreMovies();
+}, []);
 
     useEffect(() => {
 
@@ -119,19 +219,44 @@ function Home() {
                         </p>
                     )}
 
-                    <h2 className="section-title">Trending Movies</h2>
-                    <div className="content-grid">
-                        {movies.map((movie) => (
-                            <ContentCard
-                                key={`movie-${movie.id}`}
-                                content={movie}
-                                type="movie"
-                            />
-                        ))}
-                    </div>
                 </>
             ) : (
                 <>
+                    {movies.length > 0 && (
+                        <section
+                            className="featured-hero"
+                            style={{
+                                "--featured-backdrop": movies[0].backdrop_path
+                                    ? `url(https://image.tmdb.org/t/p/original${movies[0].backdrop_path})`
+                                    : "none"
+                            }}
+                        >
+                            <div className="featured-hero-shade" />
+                            <div className="featured-hero-content">
+                                <p className="featured-eyebrow">FEATURED TODAY</p>
+                                <h1>{movies[0].title || movies[0].name}</h1>
+                                <div className="featured-meta">
+                                    <span>★ {movies[0].vote_average?.toFixed(1) || "N/A"}</span>
+                                    <span>{(movies[0].release_date || movies[0].first_air_date || "").slice(0, 4)}</span>
+                                    <span>{movies[0].media_type === "tv" ? "TV Show" : "Movie"}</span>
+                                </div>
+                                <p className="featured-overview">
+                                    {movies[0].overview || "Discover this title on FilmSpace."}
+                                </p>
+                                <div className="featured-actions">
+                                    <button
+                                        type="button"
+                                        className="featured-primary-button"
+                                        onClick={() => navigate(`/details/movie/${movies[0].id}`)}
+                                    >
+                                        More info
+                                    </button>
+
+                                </div>
+                            </div>
+                        </section>
+                    )}
+
                     <h2 className="section-title">Trending Movies</h2>
 
                     {movies.length > 0 ? (
@@ -167,6 +292,84 @@ function Home() {
                             No trending TV shows are available right now.
                         </p>
                     )}
+
+                    <h2 className="section-title">Hindi Movies</h2>
+
+                    {hindiMovies.length > 0 ? (
+                        <div className="content-grid">
+                            {hindiMovies.map((movie) => (
+                                <ContentCard
+                                    key={`hindi-${movie.id}`}
+                                    content={movie}
+                                    type="movie"
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="home-status">
+                            No Hindi movies are available right now.
+                        </p>
+                    )}
+
+                    {/* Action Movies */}
+                    <h2 className="section-title">Action Movies</h2>
+                    <div className="content-grid">
+                        {actionMovies.map(movie => (
+                            <ContentCard
+                                key={`action-${movie.id}`}
+                                content={movie}
+                                type="movie"
+                            />
+                        ))}
+                    </div>
+
+                    {/* Comedy Movies */}
+                    <h2 className="section-title">Comedy Movies</h2>
+                    <div className="content-grid">
+                        {comedyMovies.map(movie => (
+                            <ContentCard
+                                key={`comedy-${movie.id}`}
+                                content={movie}
+                                type="movie"
+                            />
+                        ))}
+                    </div>
+
+                    {/* Horror Movies */}
+                    <h2 className="section-title">Horror Movies</h2>
+                    <div className="content-grid">
+                        {horrorMovies.map(movie => (
+                            <ContentCard
+                                key={`horror-${movie.id}`}
+                                content={movie}
+                                type="movie"
+                            />
+                        ))}
+                    </div>
+
+                    {/* Romance Movies */}
+                    <h2 className="section-title">Romance Movies</h2>
+                    <div className="content-grid">
+                        {romanceMovies.map(movie => (
+                            <ContentCard
+                                key={`romance-${movie.id}`}
+                                content={movie}
+                                type="movie"
+                            />
+                        ))}
+                    </div>
+
+                    {/* Sci-Fi Movies */}
+                    <h2 className="section-title">Sci-Fi Movies</h2>
+                    <div className="content-grid">
+                        {sciFiMovies.map(movie => (
+                            <ContentCard
+                                key={`scifi-${movie.id}`}
+                                content={movie}
+                                type="movie"
+                            />
+                        ))}
+                    </div>
                 </>
             )}
         </main>

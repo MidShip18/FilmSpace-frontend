@@ -83,7 +83,7 @@ return (
             <Link to="/">TV Shows</Link>
         </nav>
 
-        <form className="navbar-search" onSubmit={handleSearch}>
+        <form className="navbar-search glass-search" onSubmit={handleSearch}>
             <input
                 type="text"
                 placeholder="Search movies, shows..."
@@ -91,7 +91,7 @@ return (
                 onChange={(event) => setSearchText(event.target.value)}
             />
 
-            <button type="submit" disabled={searching}>
+            <button className="navbar-search-button" type="submit" disabled={searching}>
                 {searching ? "..." : "Search"}
             </button>
         </form>
@@ -102,6 +102,7 @@ return (
 
         <div className="account-menu">
             <button
+                type="button"
                 className="account-button"
                 onClick={() => setAccountOpen(!accountOpen)}
                 aria-expanded={accountOpen}
@@ -125,7 +126,7 @@ return (
                                 My Watchlist
                             </button>
 
-                            <button onClick={() => navigate("/my-ratings")}>
+                            <button type="button" onClick={() => { setAccountOpen(false); navigate("/my-ratings"); }}>
                                 My Ratings
                             </button>
 
@@ -140,20 +141,21 @@ return (
                         <>
                             <button
                                 type="button"
-                                onClick={() =>
+                                onClick={() => {
+                                    setAccountOpen(false);
                                     navigate("/login", {
                                         state: {
                                             from: location.pathname
                                         }
-                                    })
-                                }
+                                    });
+                                }}
                             >
                                 Log in
                             </button>
 
                             <button
                                 type="button"
-                                onClick={() => navigate("/register")}
+                                onClick={() => { setAccountOpen(false); navigate("/register"); }}
                             >
                                 Create account
                             </button>

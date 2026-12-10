@@ -43,18 +43,19 @@ function Login() {
     };
 
     return (
-        <div className="auth-page">
-            <header className="auth-header">
+        <div className="auth-page auth-page-premium auth-page-login">
+            <header className="auth-header auth-header-premium">
                 <h1 onClick={() => navigate("/")}>
                     <span className="film-text">Film</span>Space
                 </h1>
             </header>
-            <div className="auth-card">
-                <h2> Welcome Back</h2>
+            <div className="auth-card auth-card-premium">
+                <div className="auth-kicker">WELCOME BACK</div>
+                <h2>Welcome back.</h2>
                 <p className="auth-subtitle">
-                    Sign in to rate movies and share your reviews.
+                    Sign in to continue discovering stories worth watching.
                 </p>
-                <form onSubmit={handleLogin}>
+                <form className="auth-form-premium" onSubmit={handleLogin}>
                     <label htmlFor="email">Email</label>
                     <input id="email"
                            type="email"
@@ -73,13 +74,13 @@ function Login() {
 
                     {error && (<p className="auth-error"> {error}</p>
                     )}
-                    <button type="submit" disabled={loading}>
+                    <button className="auth-submit-premium" type="submit" disabled={loading}>
                         {loading ? "Signing in..." : "Sign In"}
                     </button>
                 </form>
 
                 <p className="auth-footer">
-                    New to FilmSPace?{" "}
+                    New to FilmSpace?{" "}
                     <Link to="/register"> Create an account</Link>
                 </p>
             </div>

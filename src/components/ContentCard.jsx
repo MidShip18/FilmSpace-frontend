@@ -22,6 +22,15 @@ function ContentCard({ content, type }) {
         <div
             className="content-card"
             onClick={handleClick}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    handleClick();
+                }
+            }}
+            aria-label={`View ${title}`}
         >
 
             <div className="content-card-image">

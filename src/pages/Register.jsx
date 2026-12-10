@@ -48,18 +48,19 @@ function Register() {
         }
     };
     return (
-        <div className="auth-page">
-            <header className="auth-header">
+        <div className="auth-page auth-page-premium auth-page-register">
+            <header className="auth-header auth-header-premium">
                 <h1 onClick={() => navigate("/")}>
                     <span className= "film-text">Film</span>Space
                 </h1>
             </header>
-            <div className="auth-card">
-                <h2> Create Account</h2>
+            <div className="auth-card auth-card-premium auth-card-register">
+                <div className="auth-kicker">JOIN THE EXPERIENCE</div>
+                <h2>Create your account.</h2>
                 <p className="auth-subtitle">
-                    Join FilmSpace
+                    Build your personal space for movies and series.
                 </p>
-                <form onSubmit={handleRegister}>
+                <form className="auth-form-premium" onSubmit={handleRegister}>
                     <label htmlFor="username">Username</label>
                     <input
                         id="username"
@@ -103,7 +104,7 @@ function Register() {
                     {error && (<p className="auth-error">{error}</p>)}
                     {message && (<p className="auth-success">{message}</p>)}
 
-                    <button type="submit" disabled={loading}>
+                    <button className="auth-submit-premium" type="submit" disabled={loading}>
                         {loading ? "Creating Account..." : "Create Account"}
                     </button>
 
