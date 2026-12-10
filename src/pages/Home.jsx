@@ -18,6 +18,10 @@ function Home() {
     const [horrorMovies, setHorrorMovies] = useState([]);
     const [romanceMovies, setRomanceMovies] = useState([]);
     const [sciFiMovies, setSciFiMovies] = useState([]);
+    const [activeFeaturedIndex, setActiveFeaturedIndex] = useState(0);
+
+    const safeFeaturedIndex =
+        movies.length > 0 ? activeFeaturedIndex % movies.length : 0;
 
     // Search results are passed from the shared Navbar.
     const searchResults = location.state?.searchResults;
@@ -171,6 +175,31 @@ useEffect(() => {
         
     }, []);
 
+    // Rotate the featured movie automatically.
+    useEffect(() => {
+        if (movies.length <= 1) return;
+
+        const intervalId = setInterval(() => {
+            setActiveFeaturedIndex((currentIndex) =>
+                (currentIndex + 1) % movies.length
+            );
+        }, 10000); // 10 seconds
+
+        return () => clearInterval(intervalId);
+    }, [movies.length]);
+
+    const showPreviousFeatured = () => {
+        setActiveFeaturedIndex((currentIndex) =>
+            currentIndex === 0 ? movies.length - 1 : currentIndex - 1
+        );
+    };
+
+    const showNextFeatured = () => {
+        setActiveFeaturedIndex((currentIndex) =>
+            (currentIndex + 1) % movies.length
+        );
+    };
+
     if (loading) {
         return (
             <main className="home-page">
@@ -222,40 +251,113 @@ useEffect(() => {
                 </>
             ) : (
                 <>
-                    {movies.length > 0 && (
-                        <section
-                            className="featured-hero"
-                            style={{
-                                "--featured-backdrop": movies[0].backdrop_path
-                                    ? `url(https://image.tmdb.org/t/p/original${movies[0].backdrop_path})`
-                                    : "none"
-                            }}
-                        >
-                            <div className="featured-hero-shade" />
-                            <div className="featured-hero-content">
-                                <p className="featured-eyebrow">FEATURED TODAY</p>
-                                <h1>{movies[0].title || movies[0].name}</h1>
-                                <div className="featured-meta">
-                                    <span>★ {movies[0].vote_average?.toFixed(1) || "N/A"}</span>
-                                    <span>{(movies[0].release_date || movies[0].first_air_date || "").slice(0, 4)}</span>
-                                    <span>{movies[0].media_type === "tv" ? "TV Show" : "Movie"}</span>
-                                </div>
-                                <p className="featured-overview">
-                                    {movies[0].overview || "Discover this title on FilmSpace."}
-                                </p>
-                                <div className="featured-actions">
-                                    <button
-                                        type="button"
-                                        className="featured-primary-button"
-                                        onClick={() => navigate(`/details/movie/${movies[0].id}`)}
-                                    >
-                                        More info
-                                    </button>
+                    {movies.length > 0 && (() => {
+                        const featuredMovie = movies[safeFeaturedIndex];
+                        const featuredType =
+                            featuredMovie.media_type === "tv" ? "series" : "movie";
 
+                        return (
+                            <section
+                                className="featured-hero"
+                                style={{
+                                    "--featured-backdrop": featuredMovie.backdrop_path
+                                        ? `url(https://image.tmdb.org/t/p/original${featuredMovie.backdrop_path})`
+                                        : "none"
+                                }}
+                            >
+                                <div className="featured-hero-shade" />
+                                <div className="featured-hero-content" key={featuredMovie.id}>
+                                    <p className="featured-eyebrow">
+                                        FEATURED {safeFeaturedIndex + 1} / {movies.length}
+                                    </p>
+                                    <h1>{featuredMovie.title || featuredMovie.name}</h1>
+
+                                    <div className="featured-meta">
+                                        <span>
+                                            {featuredMovie.vote_average
+                                                ? `★ ${featuredMovie.vote_average.toFixed(1)}`
+                                                : "Not rated"}
+                                        </span>
+                                        <span>
+                                            {(featuredMovie.release_date ||
+                                                featuredMovie.first_air_date ||
+                                                "").slice(0, 4)}
+                                        </span>
+                                        <span>
+                                            {featuredType === "series" ? "TV Show" : "Movie"}
+                                        </span>
+                                    </div>
+
+                                    <p className="featured-overview">
+                                        {featuredMovie.overview ||
+                                            "Discover this title on FilmSpace."}
+                                    </p>
+
+                                    <div className="featured-actions">
+                                        <button
+                                            type="button"
+                                            className="featured-primary-button"
+                                            onClick={() =>
+                                                navigate(
+                                                    `/details/${featuredType}/${featuredMovie.id}`
+                                                )
+                                            }
+                                        >
+                                            More info
+                                        </button>
+
+                                        {movies.length > 1 && (
+                                            <div className="featured-navigation">
+                                                <button
+                                                    type="button"
+                                                    className="featured-nav-button"
+                                                    onClick={showPreviousFeatured}
+                                                    aria-label="Previous movie"
+                                                >
+                                                    &#8592;
+                                                </button>
+
+                                                <div className="featured-dots">
+                                                    {[0, 1, 2].map((dot) => {
+                                                        const groupSize = Math.ceil(movies.length / 3);
+                                                        const activeDot = Math.min(
+                                                            2,
+                                                            Math.floor(safeFeaturedIndex / groupSize)
+                                                        );
+
+                                                        return (
+                                                            <button
+                                                                key={dot}
+                                                                type="button"
+                                                                className={`featured-dot ${
+                                                                    activeDot === dot ? "active" : ""
+                                                                }`}
+                                                                onClick={() =>
+                                                                    setActiveFeaturedIndex(
+                                                                        Math.min(dot * groupSize, movies.length - 1)
+                                                                    )
+                                                                }
+                                                                aria-label={`Go to featured group ${dot + 1}`}
+                                                            />
+                                                        );
+                                                    })}
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    className="featured-nav-button"
+                                                    onClick={showNextFeatured}
+                                                    aria-label="Next movie"
+                                                >
+                                                    &#8594;
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                        </section>
-                    )}
+                            </section>
+                        );
+                    })()}
 
                     <h2 className="section-title">Trending Movies</h2>
 
